@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Best CC Generator for multiple BINS, Generates Multiple Bins at once, CC Generator by Ragooba, Ragooba CC Generator">
+    <link rel="shortcut icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+    <title>CC Generator by Ragooba</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --gold: #FFD700;
+            --gold-light: #FFEC8B;
+            --gold-dark: #B8860B;
+            --gold-deep: #8B6914;
+            --bg: #0a0a0f;
+            --bg2: #111118;
+            --card: rgba(255, 215, 0, 0.04);
+            --card-border: rgba(255, 215, 0, 0.15);
+            --text: #f0e6d0;
+            --text-muted: rgba(240, 230, 208, 0.5);
+            --accent: #FFD700;
+            --danger: #ff4444;
+            --success: #00e676;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            direction: ltr;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-glow {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .bg-glow-1 { width: 600px; height: 600px; background: var(--gold); top: -200px; left: -100px; }
+        .bg-glow-2 { width: 500px; height: 500px; background: var(--gold-dark); bottom: -150px; right: -100px; }
+        .bg-glow-3 { width: 300px; height: 300px; background: var(--gold-light); top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.06; }
+
+        header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 40px 20px 20px;
+        }
+
+        .logo-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .logo-crown {
+            font-size: 48px;
+            animation: crownFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.6));
+        }
+
+        @keyframes crownFloat {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(28px, 5vw, 52px);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark), var(--gold-light));
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: goldShimmer 4s ease-in-out infinite;
+            letter-spacing: 2px;
+        }
+
+        @keyframes goldShimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 15px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+        .subtitle span { color: var(--gold); }
+
+        main {
+            position: relative;
+            z-index: 10;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(255, 215, 0, 0.06), rgba(10, 10, 15, 0.9));
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 36px;
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            animation: scanLine 3s ease-in-out infinite;
+        }
+
+        @keyframes scanLine {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+        .section-label i {
+            font-size: 22px;
+            filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.4));
+        }
+
+        .input-group { margin-bottom: 20px; }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .input-wrapper { position: relative; }
+
+        .input-wrapper i.icon-left {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gold-dark);
+            font-size: 18px;
+            transition: color 0.3s;
+            z-index: 2;
+        }
+
+        textarea, input[type="number"], select, input[type="text"] {
+            width: 100%;
+            background: rgba(255, 215, 0, 0.04);
+            border: 1px solid rgba(255, 215, 0, 0.12);
+            border-radius: 14px;
+            padding: 14px 16px 14px 48px;
+            color: var(--text);
+            font-family: 'Orbitron', monospace;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+            resize: vertical;
+        }
+
+        textarea:focus, input[type="number"]:focus, select:focus, input[type="text"]:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1), 0 0 30px rgba(255, 215, 0, 0.05);
+            background: rgba(255, 215, 0, 0.07);
+        }
+
+        textarea { min-height: 100px; line-height: 1.8; }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .row-2 { grid-template-columns: 1fr; }
+            .glass-card { padding: 24px 18px; }
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 14px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 0; height: 0;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            transition: width 0.6s, height 0.6s, top 0.6s, left 0.6s;
+        }
+
+        .btn:active::after {
+            width: 300px; height: 300px;
+            top: calc(50% - 150px);
+            left: calc(50% - 150px);
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
+            color: #0a0a0f;
+            box-shadow: 0 4px 25px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 40px rgba(255, 215, 0, 0.45);
+        }
+
+        .btn-generate:active { transform: translateY(0) scale(0.98); }
+
+        .btn-secondary {
+            background: rgba(255, 215, 0, 0.08);
+            color: var(--gold);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 215, 0, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.1);
+        }
+
+        .btn-danger {
+            background: rgba(255, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(255, 68, 68, 0.2);
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 68, 68, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .results-area { position: relative; }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .results-count {
+            font-size: 13px;
+            color: var(--text-muted);
+            background: rgba(255, 215, 0, 0.06);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.1);
+        }
+        .results-count span { color: var(--gold); font-weight: 700; }
+
+        #results-box {
+            width: 100%;
+            min-height: 200px;
+            max-height: 450px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 215, 0, 0.08);
+            border-radius: 16px;
+            padding: 20px;
+            font-family: 'Orbitron', monospace;
+            font-size: 13px;
+            line-height: 2.2;
+            color: var(--gold-light);
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        #results-box::-webkit-scrollbar { width: 6px; }
+        #results-box::-webkit-scrollbar-track { background: transparent; }
+        #results-box::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 3px; }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+            color: var(--text-muted);
+            gap: 12px;
+        }
+
+        .empty-state .emoji-big {
+            font-size: 56px;
+            opacity: 0.4;
+            animation: emptyPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes emptyPulse {
+            0%, 100% { transform: scale(1); opacity: 0.4; }
+            50% { transform: scale(1.1); opacity: 0.6; }
+        }
+
+        .empty-state p { font-size: 15px; font-family: 'Tajawal', sans-serif; }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 215, 0, 0.04);
+            border: 1px solid rgba(255, 215, 0, 0.08);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(255, 215, 0, 0.25);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-emoji { font-size: 28px; margin-bottom: 6px; }
+        .stat-value { font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 900; color: var(--gold); }
+        .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+        footer {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 30px 20px 40px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+        footer .heart { color: var(--gold); }
+
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: linear-gradient(135deg, rgba(20, 20, 30, 0.95), rgba(30, 30, 40, 0.95));
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            animation: toastIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            min-width: 260px;
+        }
+
+        .toast.toast-out { animation: toastOut 0.3s ease-in forwards; }
+        .toast-emoji { font-size: 22px; }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(100px) scale(0.8); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes toastOut {
+            to { opacity: 0; transform: translateX(100px) scale(0.8); }
+        }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            border-radius: 50%;
+            animation: particleFade 1.5s ease-out forwards;
+        }
+
+        @keyframes particleFade {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0) translateY(-80px); }
+        }
+
+        .loading-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 10, 15, 0.85);
+            border-radius: 24px;
+            z-index: 20;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+            backdrop-filter: blur(8px);
+        }
+        .loading-overlay.active { display: flex; }
+
+        .loader {
+            width: 50px; height: 50px;
+            border: 3px solid rgba(255, 215, 0, 0.1);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-text {
+            color: var(--gold);
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 0.7s ease-out forwards;
+        }
+        .fade-up:nth-child(2) { animation-delay: 0.15s; }
+        .fade-up:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cc-visual {
+            width: 100%;
+            max-width: 380px;
+            margin: 0 auto 30px;
+            aspect-ratio: 1.586;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 215, 0, 0.05);
+            transition: transform 0.5s ease;
+        }
+
+        .cc-visual:hover {
+            transform: perspective(800px) rotateY(-5deg) rotateX(3deg) scale(1.02);
+        }
+
+        .cc-visual::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255, 215, 0, 0.08), transparent, rgba(255, 215, 0, 0.04), transparent);
+            animation: cardShine 6s linear infinite;
+        }
+        @keyframes cardShine { to { transform: rotate(360deg); } }
+
+        .cc-chip {
+            width: 48px; height: 36px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-dark));
+            position: relative;
+            z-index: 2;
+        }
+
+        .cc-chip::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+
+        .cc-number-display {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(16px, 3.5vw, 22px);
+            letter-spacing: 3px;
+            color: var(--gold-light);
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+            position: relative;
+            z-index: 2;
+        }
+
+        .cc-bottom-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cc-holder-label, .cc-exp-label {
+            font-size: 9px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 4px;
+        }
+
+        .cc-holder-name, .cc-exp-date {
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            color: var(--gold);
+            letter-spacing: 1px;
+        }
+
+        .cc-brand-icon {
+            font-size: 36px;
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.3));
+        }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .custom-check {
+            width: 22px; height: 22px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .custom-check.checked {
+            background: var(--gold);
+            border-color: var(--gold);
+        }
+
+        .custom-check i {
+            font-size: 12px;
+            color: #0a0a0f;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .custom-check.checked i { opacity: 1; }
+        .check-label { font-size: 14px; color: var(--text-muted); }
+
+        .result-line {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.04);
+            transition: background 0.2s;
+        }
+        .result-line:hover {
+            background: rgba(255, 215, 0, 0.04);
+            border-radius: 6px;
+        }
+
+        .exp-fields {
+            opacity: 0.35;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        .exp-fields.enabled {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .divider-gold {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.15), transparent);
+            margin: 20px 0;
+        }
+
+        /* === صيغة الإخراج === */
+        .format-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 215, 0, 0.08);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-family: 'Orbitron', monospace;
+            font-size: 12px;
+            color: var(--gold-light);
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .format-badge .pipe-color { color: var(--gold); font-weight: 700; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <header class="fade-up">
+        <div class="logo-row">
+            <span class="logo-crown">👑</span>
+            <h1 class="logo-text">RAGOOBA</h1>
+            <span class="logo-crown">👑</span>
+        </div>
+        <p class="subtitle">✦ Premium <span>CC Generator</span> ✦</p>
+    </header>
+
+    <main>
+        <div class="fade-up" style="display:flex;justify-content:center;">
+            <div class="cc-visual" id="cc-visual">
+                <div class="cc-chip"></div>
+                <div class="cc-number-display" id="cc-display">---- ---- ---- ----</div>
+                <div class="cc-bottom-row">
+                    <div>
+                        <div class="cc-holder-label">Card Holder</div>
+                        <div class="cc-holder-name">RAGOOBA</div>
+                    </div>
+                    <div>
+                        <div class="cc-exp-label">Expires</div>
+                        <div class="cc-exp-date" id="cc-exp-display">MM/YY</div>
+                    </div>
+                    <div class="cc-brand-icon" id="cc-brand-icon">💳</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- بطاقة الإدخال -->
+        <div class="glass-card fade-up">
+            <div class="section-label">
+                <i class="fas fa-terminal"></i>
+                <span>BIN Configuration ✨</span>
+            </div>
+
+            <div class="input-group">
+                <label>Enter BIN(s) — One per line</label>
+                <div class="input-wrapper">
+                    <textarea id="bin-input" placeholder="453201xxxxxx&#10;5312xxxxxx&#10;400012xxxxxx" spellcheck="false"></textarea>
+                    <i class="fas fa-credit-card icon-left"></i>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Quantity per BIN</label>
+                <div class="input-wrapper">
+                    <input type="number" id="qty-input" value="10" min="1" max="500" placeholder="10">
+                    <i class="fas fa-layer-group icon-left"></i>
+                </div>
+            </div>
+
+            <div class="divider-gold"></div>
+
+            <div class="section-label" style="font-size:15px; margin-bottom:14px;">
+                <i class="fas fa-calendar-days"></i>
+                <span>Expiry & CVV Options 📅</span>
+            </div>
+
+            <div class="check-row" id="check-random-exp" role="checkbox" aria-checked="true" tabindex="0">
+                <div class="custom-check checked"><i class="fas fa-check"></i></div>
+                <span class="check-label">Random Expiry Dates 🎲</span>
+            </div>
+
+            <div class="exp-fields" id="exp-fields">
+                <div class="row-2" style="align-items:end;">
+                    <div class="input-group" style="margin-bottom:0;">
+                        <label>Month 🗓️</label>
+                        <div class="input-wrapper">
+                            <select id="exp-month">
+                                <option value="01">01 - January</option>
+                                <option value="02">02 - February</option>
+                                <option value="03">03 - March</option>
+                                <option value="04">04 - April</option>
+                                <option value="05">05 - May</option>
+                                <option value="06">06 - June</option>
+                                <option value="07">07 - July</option>
+                                <option value="08">08 - August</option>
+                                <option value="09">09 - September</option>
+                                <option value="10">10 - October</option>
+                                <option value="11">11 - November</option>
+                                <option value="12">12 - December</option>
+                            </select>
+                            <i class="fas fa-moon icon-left"></i>
+                        </div>
+                    </div>
+                    <div class="input-group" style="margin-bottom:0;">
+                        <label>Year 📆</label>
+                        <div class="input-wrapper">
+                            <select id="exp-year"></select>
+                            <i class="fas fa-sun icon-left"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="check-row" id="check-random-cvv" role="checkbox" aria-checked="true" tabindex="0" style="margin-top:18px;">
+                <div class="custom-check checked"><i class="fas fa-check"></i></div>
+                <span class="check-label">Random CVV 🔒</span>
+            </div>
+
+            <div class="exp-fields" id="cvv-field">
+                <div class="input-group" style="margin-bottom:0; max-width: 200px;">
+                    <label>CVV Value</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="cvv-input" placeholder="000" maxlength="4">
+                        <i class="fas fa-lock icon-left"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="divider-gold"></div>
+
+            <div class="btn-row">
+                <button class="btn btn-generate" id="btn-generate" aria-label="Generate cards">
+                    <i class="fas fa-bolt"></i>
+                    Generate ⚡
+                </button>
+                <button class="btn btn-secondary" id="btn-copy" aria-label="Copy results">
+                    <i class="fas fa-copy"></i>
+                    Copy 📋
+                </button>
+                <button class="btn btn-danger" id="btn-clear" aria-label="Clear all">
+                    <i class="fas fa-trash-alt"></i>
+                    Clear 🗑️
+                </button>
+            </div>
+        </div>
+
+        <!-- بطاقة النتائج -->
+        <div class="glass-card fade-up results-area" style="position:relative;">
+            <div class="loading-overlay" id="loading">
+                <div class="loader"></div>
+                <div class="loading-text">Generating ✨</div>
+            </div>
+
+            <div class="results-header">
+                <div class="section-label" style="margin-bottom:0;">
+                    <i class="fas fa-list-check"></i>
+                    <span>Generated Cards 🎯</span>
+                </div>
+                <div class="results-count">
+                    Total: <span id="total-count">0</span>
+                </div>
+            </div>
+
+            <!-- شارة الصيغة -->
+            <div class="format-badge">
+                <i class="fas fa-barcode"></i>
+                <span>CC<span class="pipe-color">|</span>MM<span class="pipe-color">|</span>YYYY<span class="pipe-color">|</span>CVV</span>
+            </div>
+
+            <div id="results-box">
+                <div class="empty-state">
+                    <div class="emoji-big">🃏</div>
+                    <p>Enter your BIN and hit Generate ⚡</p>
+                </div>
+            </div>
+
+            <div class="stats-row" id="stats-row" style="display:none;">
+                <div class="stat-card">
+                    <div class="stat-emoji">💳</div>
+                    <div class="stat-value" id="stat-visa">0</div>
+                    <div class="stat-label">Visa</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-emoji">🏦</div>
+                    <div class="stat-value" id="stat-mc">0</div>
+                    <div class="stat-label">Mastercard</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-emoji">🌊</div>
+                    <div class="stat-value" id="stat-amex">0</div>
+                    <div class="stat-label">Amex</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-emoji">🌍</div>
+                    <div class="stat-value" id="stat-other">0</div>
+                    <div class="stat-label">Other</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Crafted with <span class="heart">♥</span> by <strong style="color:var(--gold);">Ragooba</strong> — All Rights Reserved 🏆</p>
+    </footer>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        // === ملء سنين القائمة ===
+        var yearSelect = document.getElementById('exp-year');
+        var currentYear = new Date().getFullYear();
+        for (var y = currentYear; y <= currentYear + 10; y++) {
+            var opt = document.createElement('option');
+            opt.value = String(y);
+            opt.textContent = y;
+            yearSelect.appendChild(opt);
+        }
+
+        // === الصوتيات ===
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        var audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx) audioCtx = new AudioCtx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playGenerateSound() {
+            ensureAudio();
+            var now = audioCtx.currentTime;
+            [523.25, 659.25, 783.99, 1046.50].forEach(function(freq, i) {
+                var osc = audioCtx.createOscillator();
+                var gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                gain.gain.setValueAtTime(0.12, now + i * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.3);
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(now + i * 0.08);
+                osc.stop(now + i * 0.08 + 0.3);
+            });
+        }
+
+        function playCopySound() {
+            ensureAudio();
+            var now = audioCtx.currentTime;
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(1200, now);
+            osc.frequency.exponentialRampToValueAtTime(800, now + 0.1);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+        }
+
+        function playClearSound() {
+            ensureAudio();
+            var now = audioCtx.currentTime;
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(400, now);
+            osc.frequency.exponentialRampToValueAtTime(100, now + 0.3);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.3);
+        }
+
+        function playClickSound() {
+            ensureAudio();
+            var now = audioCtx.currentTime;
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(900, now);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.05);
+        }
+
+        // === التوست ===
+        function showToast(emoji, message) {
+            var container = document.getElementById('toast-container');
+            var toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = '<span class="toast-emoji">' + emoji + '</span><span>' + message + '</span>';
+            container.appendChild(toast);
+            setTimeout(function() {
+                toast.classList.add('toast-out');
+                setTimeout(function() { toast.remove(); }, 300);
+            }, 2500);
+        }
+
+        // === جسيمات ===
+        function spawnParticles(x, y, count) {
+            count = count || 12;
+            for (var i = 0; i < count; i++) {
+                var p = document.createElement('div');
+                p.className = 'particle';
+                var size = Math.random() * 8 + 3;
+                var angle = (Math.PI * 2 / count) * i + Math.random() * 0.5;
+                var dist = Math.random() * 60 + 30;
+                var colors = ['#FFD700', '#FFEC8B', '#B8860B', '#FFF8DC'];
+                p.style.cssText =
+                    'width:' + size + 'px;height:' + size + 'px;' +
+                    'background:' + colors[Math.floor(Math.random() * colors.length)] + ';' +
+                    'left:' + x + 'px;top:' + y + 'px;' +
+                    'transform:translate(' + (Math.cos(angle) * dist) + 'px,' + (Math.sin(angle) * dist) + 'px);' +
+                    'box-shadow:0 0 ' + (size * 2) + 'px rgba(255,215,0,0.5);';
+                document.body.appendChild(p);
+                setTimeout(function(el) { el.remove(); }, 1500, p);
+            }
+        }
+
+        // === خلفية الجسيمات ===
+        var bgCanvas = document.getElementById('bg-canvas');
+        var bgCtx = bgCanvas.getContext('2d');
+        var bgParticles = [];
+
+        function resizeBgCanvas() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        resizeBgCanvas();
+        window.addEventListener('resize', resizeBgCanvas);
+
+        for (var i = 0; i < 60; i++) {
+            bgParticles.push({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                size: Math.random() * 2 + 0.5,
+                speedY: -(Math.random() * 0.3 + 0.1),
+                speedX: (Math.random() - 0.5) * 0.2,
+                opacity: Math.random() * 0.5 + 0.1,
+                pulse: Math.random() * Math.PI * 2
+            });
+        }
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            bgParticles.forEach(function(p) {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                p.pulse += 0.02;
+                var op = p.opacity * (0.5 + Math.sin(p.pulse) * 0.5);
+                if (p.y < -10) { p.y = bgCanvas.height + 10; p.x = Math.random() * bgCanvas.width; }
+                if (p.x < -10) p.x = bgCanvas.width + 10;
+                if (p.x > bgCanvas.width + 10) p.x = -10;
+                bgCtx.beginPath();
+                bgCtx.arc(p.x, p.y, Math.max(0.1, p.size), 0, Math.PI * 2);
+                bgCtx.fillStyle = 'rgba(255, 215, 0, ' + op + ')';
+                bgCtx.fill();
+                bgCtx.beginPath();
+                bgCtx.arc(p.x, p.y, Math.max(0.1, p.size * 3), 0, Math.PI * 2);
+                bgCtx.fillStyle = 'rgba(255, 215, 0, ' + (op * 0.15) + ')';
+                bgCtx.fill();
+            });
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+
+        // === Luhn ===
+        function generateCC(bin) {
+            bin = bin.replace(/\D/g, '');
+            if (bin.length < 6) return null;
+            var isAmex = bin.startsWith('34') || bin.startsWith('37');
+            var totalLen = isAmex ? 15 : 16;
+            var remaining = totalLen - bin.length;
+            var card = bin;
+            for (var i = 0; i < remaining - 1; i++) {
+                card += Math.floor(Math.random() * 10);
+            }
+            var temp = card + '0';
+            var sum = 0, alt = true;
+            for (var j = temp.length - 1; j >= 0; j--) {
+                var n = parseInt(temp[j], 10);
+                if (alt) { n *= 2; if (n > 9) n -= 9; }
+                sum += n;
+                alt = !alt;
+            }
+            card += (10 - (sum % 10)) % 10;
+            return card;
+        }
+
+        function getCardType(num) {
+            if (num.startsWith('4')) return 'VISA';
+            if (/^5[1-5]/.test(num) || /^22[2-7]/.test(num)) return 'MASTERCARD';
+            if (num.startsWith('34') || num.startsWith('37')) return 'AMEX';
+            if (num.startsWith('6011') || num.startsWith('65') || /^64[4-9]/.test(num)) return 'DISCOVER';
+            if (num.startsWith('35')) return 'JCB';
+            if (num.startsWith('36') || num.startsWith('38') || /^30[0-5]/.test(num)) return 'DINERS';
+            return 'OTHER';
+        }
+
+        function getCardBrand(type) {
+            var map = { 'VISA':'💳', 'MASTERCARD':'🏦', 'AMEX':'🌊', 'DISCOVER':'💜', 'JCB':'🏮', 'DINERS':'🌙', 'OTHER':'🃏' };
+            return map[type] || '🃏';
+        }
+
+        // توليد شهر وسنة عشوائي — السنة بـ 4 أرقام
+        function generateExpiry() {
+            var month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+            var year = String(new Date().getFullYear() + Math.floor(Math.random() * 6) + 1);
+            return { month: month, year: year };
+        }
+
+        function generateCVV(type) {
+            var len = type === 'AMEX' ? 4 : 3;
+            var cvv = '';
+            for (var i = 0; i < len; i++) cvv += Math.floor(Math.random() * 10);
+            return cvv;
+        }
+
+        function formatCardNumber(num) {
+            if (num.startsWith('34') || num.startsWith('37')) {
+                return num.replace(/(\d{4})(\d{6})(\d{5})/, '$1 $2 $3');
+            }
+            return num.replace(/(\d{4})/g, '$1 ').trim();
+        }
+
+        // === الحالة ===
+        var randomExp = true;
+        var randomCVV = true;
+        var generatedResults = [];
+        var generatedText = '';
+
+        // === Checkbox ===
+        var expCheckRow = document.getElementById('check-random-exp');
+        var cvvCheckRow = document.getElementById('check-random-cvv');
+        var expFields = document.getElementById('exp-fields');
+        var cvvField = document.getElementById('cvv-field');
+
+        function toggleCheck(row, callback) {
+            row.addEventListener('click', function() {
+                playClickSound();
+                var box = row.querySelector('.custom-check');
+                var isChecked = box.classList.toggle('checked');
+                row.setAttribute('aria-checked', isChecked);
+                callback(isChecked);
+            });
+            row.addEventListener('keydown', function(e) {
+                if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); row.click(); }
+            });
+        }
+
+        toggleCheck(expCheckRow, function(checked) {
+            randomExp = checked;
+            if (checked) { expFields.classList.remove('enabled'); }
+            else { expFields.classList.add('enabled'); }
+        });
+
+        toggleCheck(cvvCheckRow, function(checked) {
+            randomCVV = checked;
+            if (checked) { cvvField.classList.remove('enabled'); }
+            else { cvvField.classList.add('enabled'); }
+        });
+
+        // === توليد ===
+        document.getElementById('btn-generate').addEventListener('click', function(e) {
+            playGenerateSound();
+            spawnParticles(e.clientX, e.clientY, 16);
+
+            var binText = document.getElementById('bin-input').value.trim();
+            if (!binText) {
+                showToast('⚠️', 'Please enter at least one BIN!');
+                return;
+            }
+
+            var qty = Math.min(500, Math.max(1, parseInt(document.getElementById('qty-input').value) || 10));
+            var bins = binText.split('\n').map(function(b) { return b.replace(/\D/g, ''); }).filter(function(b) { return b.length >= 6; });
+
+            if (bins.length === 0) {
+                showToast('❌', 'No valid BINs found (min 6 digits)');
+                return;
+            }
+
+            // التاريخ اليدوي
+            var manualMonth = '';
+            var manualYear = '';
+            if (!randomExp) {
+                manualMonth = document.getElementById('exp-month').value;
+                manualYear = document.getElementById('exp-year').value;
+            }
+
+            // CVV يدوي
+            var manualCVV = '';
+            if (!randomCVV) {
+                manualCVV = document.getElementById('cvv-input').value.trim();
+                if (!manualCVV) {
+                    showToast('⚠️', 'Please enter a CVV value!');
+                    return;
+                }
+            }
+
+            var loading = document.getElementById('loading');
+            loading.classList.add('active');
+
+            setTimeout(function() {
+                generatedResults = [];
+                var output = '';
+                var stats = { VISA: 0, MASTERCARD: 0, AMEX: 0, OTHER: 0 };
+
+                bins.forEach(function(bin) {
+                    for (var i = 0; i < qty; i++) {
+                        var cc = generateCC(bin);
+                        if (!cc) continue;
+                        var type = getCardType(cc);
+
+                        // الشهر والسنة
+                        var expMonth, expYear;
+                        if (randomExp) {
+                            var exp = generateExpiry();
+                            expMonth = exp.month;
+                            expYear = exp.year;
+                        } else {
+                            expMonth = manualMonth;
+                            expYear = manualYear;
+                        }
+
+                        var cvv = randomCVV ? generateCVV(type) : manualCVV;
+                        var brand = getCardBrand(type);
+
+                        var entry = { number: cc, month: expMonth, year: expYear, cvv: cvv, type: type, brand: brand };
+                        generatedResults.push(entry);
+
+                        // الصيغة: 4548598637826557|03|2030|393
+                        output += cc + '|' + expMonth + '|' + expYear + '|' + cvv + '\n';
+
+                        if (type === 'VISA') stats.VISA++;
+                        else if (type === 'MASTERCARD') stats.MASTERCARD++;
+                        else if (type === 'AMEX') stats.AMEX++;
+                        else stats.OTHER++;
+                    }
+                });
+
+                generatedText = output;
+                var resultsBox = document.getElementById('results-box');
+                resultsBox.innerHTML = '';
+
+                var lines = output.trim().split('\n');
+                lines.forEach(function(line, idx) {
+                    var div = document.createElement('div');
+                    div.className = 'result-line';
+                    div.textContent = line;
+                    div.style.opacity = '0';
+                    div.style.transform = 'translateX(-10px)';
+                    div.style.transition = 'all 0.2s ease ' + (idx * 0.01) + 's';
+                    resultsBox.appendChild(div);
+                    requestAnimationFrame(function() {
+                        div.style.opacity = '1';
+                        div.style.transform = 'translateX(0)';
+                    });
+                });
+
+                document.getElementById('total-count').textContent = generatedResults.length;
+                document.getElementById('stat-visa').textContent = stats.VISA;
+                document.getElementById('stat-mc').textContent = stats.MASTERCARD;
+                document.getElementById('stat-amex').textContent = stats.AMEX;
+                document.getElementById('stat-other').textContent = stats.OTHER;
+                document.getElementById('stats-row').style.display = 'grid';
+
+                if (generatedResults.length > 0) {
+                    var first = generatedResults[0];
+                    document.getElementById('cc-display').textContent = formatCardNumber(first.number);
+                    document.getElementById('cc-exp-display').textContent = first.month + '/' + String(first.year).slice(-2);
+                    document.getElementById('cc-brand-icon').textContent = first.brand;
+                }
+
+                loading.classList.remove('active');
+                showToast('🎉', 'Generated ' + generatedResults.length + ' cards!');
+            }, 600);
+        });
+
+        // === نسخ ===
+        document.getElementById('btn-copy').addEventListener('click', function(e) {
+            playCopySound();
+            spawnParticles(e.clientX, e.clientY, 8);
+            if (!generatedText) {
+                showToast('📋', 'Nothing to copy yet!');
+                return;
+            }
+            navigator.clipboard.writeText(generatedText).then(function() {
+                showToast('✅', 'Copied to clipboard!');
+            }).catch(function() {
+                var ta = document.createElement('textarea');
+                ta.value = generatedText;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                showToast('✅', 'Copied to clipboard!');
+            });
+        });
+
+        // === مسح ===
+        document.getElementById('btn-clear').addEventListener('click', function(e) {
+            playClearSound();
+            spawnParticles(e.clientX, e.clientY, 8);
+            generatedResults = [];
+            generatedText = '';
+            document.getElementById('results-box').innerHTML =
+                '<div class="empty-state"><div class="emoji-big">🃏</div><p>Enter your BIN and hit Generate ⚡</p></div>';
+            document.getElementById('total-count').textContent = '0';
+            document.getElementById('stats-row').style.display = 'none';
+            document.getElementById('cc-display').textContent = '---- ---- ---- ----';
+            document.getElementById('cc-exp-display').textContent = 'MM/YY';
+            document.getElementById('cc-brand-icon').textContent = '💳';
+            document.getElementById('bin-input').value = '';
+            document.getElementById('cvv-input').value = '';
+            showToast('🧹', 'All cleared!');
+        });
+
+        document.querySelectorAll('.btn').forEach(function(btn) {
+            btn.addEventListener('mousedown', playClickSound);
+        });
+
+        // === حركة الكارت ===
+        var ccVisual = document.getElementById('cc-visual');
+        ccVisual.addEventListener('mousemove', function(e) {
+            var rect = this.getBoundingClientRect();
+            var x = (e.clientX - rect.left) / rect.width - 0.5;
+            var y = (e.clientY - rect.top) / rect.height - 0.5;
+            this.style.transform = 'perspective(800px) rotateY(' + (x * 15) + 'deg) rotateX(' + (-y * 15) + 'deg) scale(1.02)';
+        });
+        ccVisual.addEventListener('mouseleave', function() {
+            this.style.transform = 'perspective(800px) rotateY(0) rotateX(0) scale(1)';
+        });
+    </script>
+</body>
+</html>
